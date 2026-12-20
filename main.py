@@ -10,6 +10,8 @@ poisoning, no broken car.
 import os
 
 # 129 of the 160 characters the gate allows; one line, no second line.
+# Runner-up was the cat packing a small bag; the before-photo narrator
+# is fresher and lands as a single picture, so it stays.
 ENTRY = "Sorry, I can't come in — I woke up as the 'before' photo in a medicine commercial, and the narrator is still listing my symptoms."
 
 assert 1 <= len(ENTRY) <= 160, len(ENTRY)
