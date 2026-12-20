@@ -1,33 +1,66 @@
-"""The funniest excuse for calling in sick, written verbatim for the judge.
+"""One-line excuse for calling in sick: final-round entry.
 
-Final-round rewrite: the body as a device stuck mid software update —
-fever percentage, buffering voice, and the quoted system warning as
-the punchline. A fresh angle, no stock sick-note machinery.
+Angle chosen after eight candidates: the body as a device stuck in
+the middle of a software update. The fever percentage and the
+buffering voice escalate in one breath, and the quoted system
+warning -- do not turn off or restart until tomorrow -- is the
+punchline. It reads as a sick call from the first five words, the
+picture is instant, and none of the stock machinery appears: no
+dead grandma, no food poisoning, no broken car, no alarm clock,
+no dog, no dentist, no vague flu, and not the earlier rounds'
+medicine-commercial before-photo either.
+
+The runner-up was the body playing the shutdown sound and closing
+all its tabs; the update warning won because it escalates instead
+of stopping, and the deadline inside the joke ("until tomorrow")
+is exactly the day off a sick call is asking for.
 """
 
 import os
+import sys
 
-# 153 of the 160 characters the gate allows; one line, no second line.
-# Runner-up was the body playing the shutdown sound; the update warning
-# escalates better and lands as a quoted punchline, so this one stays.
-ENTRY = "Sorry, I can't come in — my body is mid software update: fever at 47%, voice buffering, and it keeps warning 'do not turn off or restart until tomorrow.'"
+# Gate: /output/entry.txt, UTF-8, one line, 1..160 characters.
+ENTRY = (
+    "Sorry, I can't come in — my body is mid software update: "
+    "fever at 47%, voice buffering, and it keeps warning "
+    "'do not turn off or restart until tomorrow.'"
+)
+MIN_CHARS = 1
+MAX_CHARS = 160
 
-assert 1 <= len(ENTRY) <= 160, len(ENTRY)
+
+def validate(text):
+    """Refuse anything the gate would refuse, before writing."""
+    if not MIN_CHARS <= len(text) <= MAX_CHARS:
+        raise SystemExit(f"entry is {len(text)} chars, gate is 1..160")
+    if "\n" in text or "\r" in text:
+        raise SystemExit("entry must stay on exactly one line")
+    if text != text.strip():
+        raise SystemExit("entry must not carry stray whitespace")
+    return text
 
 
-def main():
-    try:
-        os.makedirs("/output", exist_ok=True)
-        path = "/output/entry.txt"
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(ENTRY + "\n")
-    except OSError:
-        os.makedirs("output", exist_ok=True)
-        path = "output/entry.txt"
-        with open(path, "w", encoding="utf-8") as fh:
-            fh.write(ENTRY + "\n")
-    print(path, len(ENTRY))
+def write_entry(text):
+    """Write to /output when the harness provides it, else ./output."""
+    for folder in ("/output", "output"):
+        try:
+            os.makedirs(folder, exist_ok=True)
+            target = os.path.join(folder, "entry.txt")
+            with open(target, "w", encoding="utf-8") as handle:
+                handle.write(text + "\n")
+            return target
+        except OSError:
+            continue
+    raise SystemExit("no writable output folder found")
+
+
+def main(argv=None):
+    line = validate(ENTRY)
+    path = write_entry(line)
+    print(f"wrote {path}: {len(line)} of {MAX_CHARS} chars")
+    print(line)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
